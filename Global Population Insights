@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Population Insights</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            font-weight: 300;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .chart-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInUp 1s ease-out;
+            transition: transform 0.3s ease;
+        }
+        
+        .chart-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .chart-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 450px;
+            margin: 20px 0;
+        }
+        
+        .insights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .insight-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .insight-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        .insight-card:nth-child(1) { border-left-color: #3498db; }
+        .insight-card:nth-child(2) { border-left-color: #e74c3c; }
+        .insight-card:nth-child(3) { border-left-color: #f39c12; }
+        
+        .insight-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .insight-card:nth-child(1) .insight-value { color: #3498db; }
+        .insight-card:nth-child(2) .insight-value { color: #e74c3c; }
+        .insight-card:nth-child(3) .insight-value { color: #f39c12; }
+        
+        .insight-label {
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .insight-description {
+            font-size: 0.9em;
+            color: #777;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+        
+        .credit {
+            text-align: center;
+            font-style: italic;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .chart-card {
+                padding: 20px;
+                margin: 20px 0;
+            }
+            
+            .chart-wrapper {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Understanding Our World</h1>
+            <p>A journey through global demographics and human patterns</p>
+        </div>
+        
+        <div class="chart-card">
+            <div class="chart-title">Where We Live: Population Across Nations</div>
+            <div class="chart-wrapper">
+                <canvas id="populationChart"></canvas>
+            </div>
+        </div>
+
+        <div class="insights">
+            <div class="insight-card">
+                <div class="insight-value" id="totalPop">0</div>
+                <div class="insight-label">Combined Population</div>
+                <div class="insight-description">These five nations together represent nearly half of humanity</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-value" id="avgPop">0</div>
+                <div class="insight-label">Average Nation Size</div>
+                <div class="insight-description">The typical population among these demographic giants</div>
+            </div>
+            <div class="insight-card">
+                <div class="insight-value" id="maxCountry">-</div>
+                <div class="insight-label">Most Populous</div>
+                <div class="insight-description">Home to over a billion dreams and aspirations</div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">How We Age: The Story of Human Life Stages</div>
+            <div class="chart-wrapper">
+                <canvas id="ageChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="credit">
+            Created by Ayush Raj Singh
+        </div>
+    </div>
+
+    <script>
+        const populationData = {
+            'India': 1428627663,
+            'China': 1412000000,
+            'USA': 339996563,
+            'Indonesia': 277534122,
+            'Pakistan': 240485658
+        };
+
+        const vibrantColors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7'];
+        const gradientColors = [
+            'linear-gradient(135deg, #FF6B6B, #FF8E8E)',
+            'linear-gradient(135deg, #4ECDC4, #7BDBD4)',
+            'linear-gradient(135deg, #45B7D1, #6BC5D8)',
+            'linear-gradient(135deg, #96CEB4, #A8D5C1)',
+            'linear-gradient(135deg, #FFEAA7, #FFE4B5)'
+        ];
+
+        const popCtx = document.getElementById('populationChart').getContext('2d');
+        
+        const gradients = vibrantColors.map((color, index) => {
+            const gradient = popCtx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(1, color + '80');
+            return gradient;
+        });
+
+        const populationChart = new Chart(popCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(populationData),
+                datasets: [{
+                    label: 'Population',
+                    data: Object.values(populationData),
+                    backgroundColor: gradients,
+                    borderColor: vibrantColors,
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        cornerRadius: 10,
+                        displayColors: false,
+                        callbacks: {
+                            title: function(context) {
+                                return context[0].label;
+                            },
+                            label: function(context) {
+                                const value = context.parsed.y;
+                                let formattedValue;
+                                if (value >= 10000000) {
+                                    formattedValue = (value / 10000000).toFixed(2) + ' crore';
+                                } else if (value >= 100000) {
+                                    formattedValue = (value / 100000).toFixed(2) + ' lakh';
+                                } else {
+                                    formattedValue = value.toLocaleString('en-IN');
+                                }
+                                return formattedValue + ' people call this home';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)',
+                            lineWidth: 1
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            },
+                            color: '#666',
+                            callback: function(value) {
+                                if (value >= 10000000) {
+                                    return (value / 10000000).toFixed(1) + ' Cr';
+                                } else if (value >= 100000) {
+                                    return (value / 100000).toFixed(1) + ' L';
+                                } else {
+                                    return value.toLocaleString('en-IN');
+                                }
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            color: '#333'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutBounce'
+                }
+            }
+        });
+
+        function generateLifeStoryData(mean, stdDev, count) {
+            const ages = [];
+            for (let i = 0; i < count; i++) {
+                const u1 = Math.random();
+                const u2 = Math.random();
+                const z0 = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+                const age = z0 * stdDev + mean;
+                ages.push(Math.max(0, Math.min(100, age)));
+            }
+            return ages;
+        }
+
+        const ageData = generateLifeStoryData(35, 10, 1000);
+
+        function createLifeStages(data, bins = 25) {
+            const min = Math.min(...data);
+            const max = Math.max(...data);
+            const binWidth = (max - min) / bins;
+            
+            const distribution = new Array(bins).fill(0);
+            const ageRanges = [];
+            
+            for (let i = 0; i < bins; i++) {
+                const binStart = min + i * binWidth;
+                const binEnd = binStart + binWidth;
+                ageRanges.push(Math.round(binStart));
+                
+                for (const age of data) {
+                    if (age >= binStart && (age < binEnd || i === bins - 1)) {
+                        distribution[i]++;
+                    }
+                }
+            }
+            
+            return { distribution, ageRanges };
+        }
+
+        const { distribution, ageRanges } = createLifeStages(ageData, 25);
+
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        const ageGradient = ageCtx.createLinearGradient(0, 0, 0, 400);
+        ageGradient.addColorStop(0, '#667eea');
+        ageGradient.addColorStop(1, '#764ba2');
+
+        const ageChart = new Chart(ageCtx, {
+            type: 'bar',
+            data: {
+                labels: ageRanges,
+                datasets: [{
+                    label: 'People',
+                    data: distribution,
+                    backgroundColor: ageGradient,
+                    borderColor: '#4a5bcf',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        cornerRadius: 10,
+                        displayColors: false,
+                        callbacks: {
+                            title: function(context) {
+                                const age = context[0].label;
+                                return Around ${age} years old;
+                            },
+                            label: function(context) {
+                                const count = context.parsed.y;
+                                return ${count} people in this life stage;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0,0,0,0.05)',
+                            lineWidth: 1
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            },
+                            color: '#666'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of People',
+                            font: {
+                                size: 14
+                            },
+                            color: '#333'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 12
+                            },
+                            color: '#666'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Age in Years',
+                            font: {
+                                size: 14
+                            },
+                            color: '#333'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1500,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+
+        function formatIndianNumber(num) {
+            if (num >= 10000000) {
+                return (num / 10000000).toFixed(1) + ' Cr';
+            } else if (num >= 100000) {
+                return (num / 100000).toFixed(1) + ' L';
+            } else {
+                return num.toLocaleString('en-IN');
+            }
+        }
+
+        const totalPop = Object.values(populationData).reduce((a, b) => a + b, 0);
+        const avgPop = totalPop / Object.keys(populationData).length;
+        const maxCountry = Object.keys(populationData).reduce((a, b) => 
+            populationData[a] > populationData[b] ? a : b
+        );
+
+        setTimeout(() => {
+            document.getElementById('totalPop').textContent = formatIndianNumber(totalPop);
+            document.getElementById('avgPop').textContent = formatIndianNumber(avgPop);
+            document.getElementById('maxCountry').textContent = maxCountry;
+        }, 1000);
+    </script>
+</body>
+</html>
